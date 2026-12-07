@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.5 (2026-12-07)
+
+- **What changed, right next to the version.** Under each package in **Selected**, a line now says what changed in that major version, such as "Breaking changes in 15.0.0". Click it for the breaking changes, a link to the migration guide when the notes have one, and the release notes of every release up to the version you picked, so you don't need a changelog tab open while adding a dependency. Picking an older major shows a "5.x is out" link to the latest one. The notes come from the project's GitHub, GitLab or Codeberg releases (through the ecosyste.ms repository index), or from its changelog file when it doesn't publish releases. Thanks to the user feedback that asked for it.
+- The version dropdown groups releases by major version (`4.x`, `3.x`), so a new major stands out.
+- Release notes are shown as plain text (no HTML or images from them), and their links open only after VS Code asks you.
+
 ## 0.0.4 (2026-10-19)
 
 - **Package health in every search result.** Under each package: how widely it's used (downloads last month or in total, or how many packages depend on it), when it was last released and when its repository last got a commit. Deprecated packages, archived repositories and packages with no release or commit in over 2 years are flagged in color. Hover for exact numbers and dates. The data comes from the ecosyste.ms package index. Thanks to the Reddit feedback that asked for it.

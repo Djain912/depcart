@@ -111,6 +111,22 @@ const SEARCHES: [registry: string, query: string, expected: string][] = [
   ['hex', 'jason', 'jason'],
 ];
 
+/** One package per registry; the major release expected to start its line, where it's stable. */
+const RELEASE_NOTES: [registry: string, name: string, version: string, major?: string][] = [
+  ['npm', 'next', '15.5.4', '15.0.0'],
+  ['npm', '@tanstack/react-query', '5.108.6', '5.0.0'], // monorepo: per-package tags, repository-wide major
+  ['npm', 'zod', '4.1.12', '4.0.0-beta'], // no 4.0.0 release: its beta stands in
+  ['pypi', 'pydantic', '2.12.5', '2.0'],
+  ['go', 'github.com/gin-gonic/gin', 'v1.10.0'],
+  ['crates', 'clap', '4.5.48', '4.0.0'], // 4.0.0 is only in CHANGELOG.md
+  ['maven', 'com.google.guava:guava', '33.4.0-jre', '33.0.0'],
+  ['nuget', 'Newtonsoft.Json', '13.0.3'],
+  ['rubygems', 'rails', '8.0.2', '8.0.0'],
+  ['packagist', 'monolog/monolog', '3.9.0', '3.0.0'],
+  ['pub', 'provider', '6.1.5', '6.0.0'], // changelog in packages/provider/
+  ['hex', 'phoenix', '1.7.21'],
+];
+
 const EXPECTED_TOOLS: Record<string, string> = {
   npm: 'npm',
   pypi: 'poetry',
@@ -373,6 +389,46 @@ async function trustedChecks(): Promise<void> {
     return 'unsafe name answered with null; unknown registry ignored';
   });
 
+  await check('version lists say which major version each version belongs to', async () => {
+    const from = host.mark();
+    host.send({ type: 'versions', registry: 'npm', name: 'zod' });
+    const msg = await host.waitFor(from, (m) => m.type === 'versions' && m.name === 'zod', 30000, 'versions');
+    assert(Array.isArray(msg.lines) && msg.lines.length === msg.versions.length, 'no major line per version');
+    const majors = [...new Set(msg.lines.filter(Boolean))];
+    assert(majors.includes('4') && majors.includes('3'), `zod majors: ${majors.join(', ')}`);
+    return `zod: ${majors.length} major lines (${majors.slice(0, 6).join(', ')}…)`;
+  });
+
+  for (const [registry, name, version, expectedMajor] of RELEASE_NOTES) {
+    await check(`release notes: ${registryFor(registry)?.label} ${name} ${version}${expectedMajor ? `, major ${expectedMajor}` : ''}`, async () => {
+      const from = host.mark();
+      host.send({ type: 'changelog', registry, name, version });
+      const msg = await host.waitFor(from, (m) => m.type === 'changelog' && m.name === name && m.version === version, 45000, 'release notes');
+      assert(!msg.error, `error: ${msg.error}`);
+      assert(msg.repository, 'no source repository found');
+      assert(msg.releases.length > 0, `no release notes found in ${msg.repository}`);
+      const major = msg.releases.find((r: Message) => r.version === msg.major);
+      if (expectedMajor) {
+        assert(msg.major === expectedMajor, `major is ${msg.major}, expected ${expectedMajor}`);
+      }
+      if (name === 'next') {
+        assert(major?.breaking.count > 0, 'no breaking changes found in the Next.js 15.0.0 notes');
+      }
+      return (
+        `${msg.repository}: ${msg.releases.length} releases (${msg.releases[0].version}…${msg.releases[msg.releases.length - 1].version})` +
+        `${major ? `, major ${major.version} from ${major.from} with ${major.breaking.count} breaking` : ''}${major?.guide ? `, guide ${major.guide}` : ''}`
+      );
+    });
+  }
+
+  await check('unsafe names and versions in a release-notes request are refused, never looked up', async () => {
+    const from = host.mark();
+    host.send({ type: 'changelog', registry: 'npm', name: 'zod', version: '1.0.0; rm -rf /' });
+    const msg = await host.waitFor(from, (m) => m.type === 'changelog' && m.name === 'zod' && m.version === '1.0.0; rm -rf /', 10000, 'release notes');
+    assert(msg.error && !msg.releases, `expected a refusal, got ${JSON.stringify(msg).slice(0, 200)}`);
+    return `refused: ${msg.error}`;
+  });
+
   await check('"DepCart: Search Packages" opens the sidebar', async () => {
     const commands = await vscode.commands.getCommands(true);
     assert(commands.includes('depcart.search'), 'depcart.search command is not registered');
@@ -428,6 +484,15 @@ async function restrictedChecks(): Promise<void> {
     assert(!msg.error, `error: ${msg.error}`);
     assert(msg.results.some((r: Message) => r.name === 'zod'), 'zod not found');
     return `${msg.results.length} results`;
+  });
+
+  await check('release notes work in Restricted Mode', async () => {
+    const from = host.mark();
+    host.send({ type: 'changelog', registry: 'npm', name: 'next', version: '15.5.4' });
+    const msg = await host.waitFor(from, (m) => m.type === 'changelog' && m.name === 'next', 45000, 'release notes');
+    assert(!msg.error, `error: ${msg.error}`);
+    assert(msg.major === '15.0.0', `major is ${msg.major}`);
+    return `${msg.releases.length} releases, major ${msg.major}`;
   });
 
   let command = '';

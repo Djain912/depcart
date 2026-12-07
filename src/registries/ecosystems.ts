@@ -15,6 +15,9 @@ export interface LookupResult {
   dependent_packages_count?: number | null;
   status?: string | null;
   repository_url?: string | null;
+  homepage?: string | null;
+  /** Registry metadata; npm's says where a package lives in a monorepo: { repository: { url, directory } }. */
+  metadata?: { repository?: unknown } | null;
   repo_metadata?: { pushed_at?: string | null; archived?: boolean | null; stargazers_count?: number | null } | null;
 }
 
@@ -106,6 +109,16 @@ async function bulkLookup(registry: Registry, names: string[], signal: AbortSign
   return Array.isArray(records) ? records.filter((r): r is LookupResult => typeof r?.name === 'string') : [];
 }
 
+/** Ask for the index's spelling too: it stores "flask" for PyPI's "Flask". */
+function spellings(registry: Registry, names: string[]): string[] {
+  return [...new Set(names.flatMap((n) => [n, n.toLowerCase(), looseKey(registry, n)]))];
+}
+
+/** The index's record of one package (it has the source repository's URL), or undefined when it has none. */
+export async function ecosystemsRecord(registry: Registry, name: string, signal: AbortSignal): Promise<LookupResult | undefined> {
+  return matchRecords(registry, [name], await bulkLookup(registry, spellings(registry, [name]), signal)).get(name);
+}
+
 /** Health for each name; null when the index has no record of it (or nothing useful to say). */
 export async function ecosystemsHealth(registry: Registry, names: string[], signal: AbortSignal): Promise<Record<string, PackageHealth | null>> {
   const unique = [...new Set(names)];
@@ -113,9 +126,7 @@ export async function ecosystemsHealth(registry: Registry, names: string[], sign
   for (let i = 0; i < unique.length; i += LOOKUP_BATCH) {
     batches.push(unique.slice(i, i + LOOKUP_BATCH));
   }
-  // Ask for the index's spelling too: it stores "flask" for PyPI's "Flask".
-  const spellings = (batch: string[]) => [...new Set(batch.flatMap((n) => [n, n.toLowerCase(), looseKey(registry, n)]))];
-  const records = (await Promise.all(batches.map((batch) => bulkLookup(registry, spellings(batch), signal)))).flat();
+  const records = (await Promise.all(batches.map((batch) => bulkLookup(registry, spellings(registry, batch), signal)))).flat();
   const matched = matchRecords(registry, unique, records);
   return Object.fromEntries(unique.map((name) => [name, (matched.has(name) && healthOf(registry, matched.get(name)!)) || null]));
 }

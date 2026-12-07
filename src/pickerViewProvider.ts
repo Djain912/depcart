@@ -1,6 +1,9 @@
 import { randomBytes } from 'crypto';
 import * as vscode from 'vscode';
 import { aiAvailable, suggestPackages } from './ai';
+import { ChangelogLookup } from './changelog';
+import { safeHref } from './changelog/markdown';
+import { lineOf } from './changelog/versions';
 import { buildCommands, type CommandBlock, type Selection } from './commandBuilder';
 import { detectEcosystems, detectTool, listProjectFiles } from './detect';
 import { HealthLookup } from './health';
@@ -8,11 +11,13 @@ import { registries, registryFor } from './registries';
 import type { PackageHealth, Registry } from './registries/types';
 import { searchRegistry, verifySuggestions } from './search';
 import { checkPrograms, pathFinder, type ToolSource } from './toolCheck';
-import { isValidName } from './validation';
+import { isValidName, isValidVersion } from './validation';
 
 const DEVELOPER_URL = 'https://linkedin.com/in/darshanjain912';
 export const FEEDBACK_URL = 'https://github.com/Djain912/depcart/issues/new/choose';
 const TIMEOUT_MS = 15_000;
+/** Release notes can take several requests (package, repository, release pages, changelog file). */
+const CHANGELOG_TIMEOUT_MS = 30_000;
 const AI_TIMEOUT_MS = 45_000;
 const AI_MIN_QUERY = 3;
 const TOOL_CHOICES_KEY = 'depcart.toolChoices';
@@ -25,6 +30,8 @@ type FromWebview =
   | { type: 'askAi'; query: string; registries: string[]; requestId: number }
   | { type: 'versions'; registry: string; name: string }
   | { type: 'health'; items: { registry: string; name: string }[] }
+  | { type: 'changelog'; registry: string; name: string; version: string }
+  | { type: 'openUrl'; url: string }
   | { type: 'selection'; items: Selection[] }
   | { type: 'setTool'; registry: string; tool: string }
   | { type: 'copy'; registry: string }
@@ -54,6 +61,7 @@ export class PickerViewProvider implements vscode.WebviewViewProvider {
   private searchAbort?: AbortController;
   private refreshSeq = 0;
   private readonly health = new HealthLookup();
+  private readonly changelog = new ChangelogLookup();
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -101,6 +109,16 @@ export class PickerViewProvider implements vscode.WebviewViewProvider {
         return this.versions(msg.registry, msg.name);
       case 'health':
         return this.lookupHealth(Array.isArray(msg.items) ? msg.items : []);
+      case 'changelog':
+        return this.releaseNotes(msg.registry, msg.name, msg.version);
+      case 'openUrl': {
+        // Links in release notes: only absolute http(s) URLs, and VS Code asks before opening them.
+        const url = typeof msg.url === 'string' ? safeHref(msg.url) : undefined;
+        if (url) {
+          await this.openLink(url);
+        }
+        return;
+      }
       case 'selection':
         this.selections = Array.isArray(msg.items) ? msg.items : [];
         return this.refreshCommands();
@@ -266,11 +284,26 @@ export class PickerViewProvider implements vscode.WebviewViewProvider {
       const list = await registry.versions(name, AbortSignal.timeout(TIMEOUT_MS));
       this.post(
         list.versions.length
-          ? { type: 'versions', registry: registryId, name, ...list }
+          ? { type: 'versions', registry: registryId, name, ...list, lines: list.versions.map((v) => lineOf(v) ?? '') }
           : { type: 'versions', registry: registryId, name, error: 'no installable versions published' },
       );
     } catch (e) {
       this.post({ type: 'versions', registry: registryId, name, error: errorMessage(e) });
+    }
+  }
+
+  /** Release notes for the version picked and the major version it belongs to. */
+  private async releaseNotes(registryId: string, name: string, version: string): Promise<void> {
+    const registry = registryFor(registryId);
+    if (!registry || !isValidName(registry, name) || !isValidVersion(registry, version)) {
+      this.post({ type: 'changelog', registry: registryId, name, version, error: 'invalid package name or version' });
+      return;
+    }
+    try {
+      const notes = await this.changelog.get(registry, name, version, AbortSignal.timeout(CHANGELOG_TIMEOUT_MS));
+      this.post({ type: 'changelog', registry: registryId, name, version, ...notes });
+    } catch (e) {
+      this.post({ type: 'changelog', registry: registryId, name, version, error: errorMessage(e) });
     }
   }
 
