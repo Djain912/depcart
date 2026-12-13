@@ -9,13 +9,16 @@
     <priority>1.0</priority>
     <image:image><image:loc>https://djain912.github.io/depcart/assets/og-image.jpg</image:loc></image:image>
     <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-search.png</image:loc></image:image>
+    <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-release-notes.png</image:loc></image:image>
     <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-install.png</image:loc></image:image>
+    <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-watched.png</image:loc></image:image>
     <video:video>
       <video:thumbnail_loc>https://djain912.github.io/depcart/assets/poster.jpg</video:thumbnail_loc>
-      <video:title>DepCart in 22 seconds</video:title>
-      <video:description>Searching npm, PyPI and Go packages in the DepCart VS Code sidebar and getting one install command per language.</video:description>
+      <video:title>DepCart in 28 seconds</video:title>
+      <video:description>A narrated tour of DepCart in VS Code: search ten package registries at once, spot abandoned packages, read the breaking changes next to the version you pick, get the install command your lockfile expects, and watch packages for new versions with a badge.</video:description>
       <video:content_loc>https://djain912.github.io/depcart/assets/depcart-launch.mp4</video:content_loc>
-      <video:duration>22</video:duration>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-13</video:publication_date>
     </video:video>
   </url>
 </urlset>

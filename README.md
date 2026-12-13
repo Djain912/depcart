@@ -5,7 +5,7 @@
 <h1 align="center">DepCart</h1>
 
 <p align="center">
-  <b>Search 10 package registries from one VS Code sidebar. Pick exact versions. Get one install command per language.</b>
+  <b>Search 10 package registries from one VS Code sidebar. Spot abandoned packages, see what breaks before you upgrade, get the install command your project expects, and get a badge when a package you watch has a new version.</b>
 </p>
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart"><img src="https://vsmarketplacebadges.dev/version-short/djain912.depcart.svg?label=VS%20Code%20Marketplace&colorB=007ACC" alt="VS Code Marketplace version"></a>
@@ -26,14 +26,29 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart"><b>VS Code Marketplace</b></a>
 </p>
 
-https://github.com/user-attachments/assets/41a385e9-c85a-4d75-a9ed-5b72cbe4eca4
+<p align="center">
+  <a href="https://djain912.github.io/depcart/#video"><img src="images/launch-poster.jpg" width="820" alt="Play the 28-second DepCart video: search ten registries, spot abandoned packages, see breaking changes, get the right install command, and watch packages for new versions"></a>
+  <br>
+  <sub><b><a href="https://djain912.github.io/depcart/#video">Watch the 28-second video, with sound</a></b> · or <a href="https://github.com/Djain912/depcart/raw/main/docs/assets/depcart-launch.mp4">download the MP4</a></sub>
+</p>
 
 ---
 
-Adding dependencies usually means a browser tab per registry: npmjs.com for the frontend, pypi.org for the scripts, pkg.go.dev for the service, then working out whether this project uses npm or pnpm, pip or uv. **DepCart puts all of that in your editor.** Search once, add what you need from any language, choose versions, and copy or run the exact command your project's tools expect.
+Adding one dependency usually means a pile of browser tabs: the registry page, the GitHub repo to check it's still maintained, the changelog to see what broke in the new major, and a search for whether this project uses npm or pnpm, pip or uv. **DepCart puts all of that in one VS Code sidebar.** Search ten registries at once, see which packages are healthy, read the breaking changes before you pick a version, copy or run the exact command your project's tools expect, and get a badge when a package you watch has a new version.
+
+> **New in 0.0.6: watch packages.** Click the bell next to a package and DepCart checks it for new versions every few hours. When one is out, a badge appears on the DepCart icon and the **Watched packages** list says what's new. Click it to see what changed. No pop-ups. ([All changes](CHANGELOG.md))
+
+## Highlights
+
+- **Ten registries, one search.** npm, PyPI, Go, crates.io, Maven Central, NuGet, RubyGems, Packagist, pub.dev and Hex, grouped by language.
+- **Spot abandoned packages.** Downloads, last release and last commit under every result. Archived, deprecated and stale packages are flagged.
+- **See what breaks before you upgrade.** The breaking changes and release notes of the version you pick, right under the version picker.
+- **The command your project expects.** `pnpm-lock.yaml` means `pnpm add`, `uv.lock` means `uv add`. One command per language: copy it or run it in a terminal.
+- **Watch packages for new versions** *(new)*. A badge on the DepCart icon tells you when a package you watch has a new version.
+- **Free, open source and private.** No account, no telemetry, and it works in Restricted Mode.
 
 <p align="center">
-  <img src="images/demo.gif" width="720" alt="DepCart: search, add a package, and get the install command for the tool your project uses">
+  <img src="images/demo.gif" width="720" alt="DepCart in VS Code: searching for zod with package health, the breaking changes of React 19, the pnpm command detected from pnpm-lock.yaml, and a badge when a watched package has a new version">
 </p>
 
 > **DepCart is new and grows with your feedback.** Tell me what's missing or broken with the **Feedback** link at the bottom of the sidebar, [open an issue](https://github.com/Djain912/depcart/issues/new/choose), or [contribute](CONTRIBUTING.md). New registries and install tools are especially welcome.
@@ -45,7 +60,7 @@ Adding dependencies usually means a browser tab per registry: npmjs.com for the 
 - **Package health at a glance.** Every result shows how widely it's used (monthly or all-time downloads, or how many packages depend on it), when it was last released and when its repository last got a commit. Deprecated packages, archived repositories and packages with no release or commit in over 2 years are flagged, so abandoned libraries stand out before you add them. Hover for exact numbers and dates.
 - **Every version, not just the latest.** Pick any published version from a dropdown, grouped by major version (`4.x`, `3.x`); stable releases come first so hundreds of nightly builds don't bury them.
 - **What changed, right next to the version.** Under each version picker, DepCart shows the breaking changes of that major version (for example "Breaking changes in 15.0.0") and the release notes of every release up to the one you picked, so you don't need a changelog tab open. Migration guides linked from the notes are one click away, and if you pick an older major, a "5.x is out" link takes you to the latest one. Notes come from the project's GitHub, GitLab or Codeberg releases, or from its changelog file (`CHANGELOG.md`, `HISTORY.md`, ...) when it doesn't publish releases.
-- **Watch the packages you care about.** Click the bell next to a package in **Selected** and DepCart checks it for new versions every few hours, in the background. When one is out, a badge appears on the DepCart icon, and the **Watched packages** list in the sidebar says what's new ("react 19.0.0 is out, a new major version"). Click it to see what changed. Only the packages you pick are watched, and there are no pop-ups.
+- **Watch the packages you care about** *(new in 0.0.6)*. Click the bell next to a package in **Selected** and DepCart checks it for new versions every few hours, in the background. When one is out, a badge appears on the DepCart icon, and the **Watched packages** list in the sidebar says what's new ("react 19.0.0 is out, a new major version"). Click it to see what changed. Only the packages you pick are watched, and there are no pop-ups.
 - **One command per language, never mixed.** npm packages and Go modules end up in separate commands, each ready to copy or run.
 - **Every install tool a language offers.** Switch with one click, and DepCart remembers your choice per project.
 - **Knows your project.** `pnpm-lock.yaml` means pnpm, `uv.lock` means uv, `[tool.poetry]` means poetry, a Flutter `pubspec.yaml` means `flutter pub add`, and so on.
@@ -57,9 +72,9 @@ Adding dependencies usually means a browser tab per registry: npmjs.com for the 
 
 ## Screenshots
 
-| Search | All languages | Install |
-|:---:|:---:|:---:|
-| <img src="images/screenshot-search.png" width="260" alt="Search results grouped by language"> | <img src="images/screenshot-all-languages.png" width="260" alt="Searching all ten registries at once"> | <img src="images/screenshot-install.png" width="260" alt="Selected packages and one install command per language"> |
+| Search and health | What breaks | Install | Watched packages |
+|:---:|:---:|:---:|:---:|
+| <img src="images/screenshot-search.png" width="200" alt="Search results grouped by language, with downloads, last release and last commit, and an archived package flagged"> | <img src="images/screenshot-release-notes.png" width="200" alt="The breaking changes of React 19 under the version picker"> | <img src="images/screenshot-install.png" width="200" alt="One install command per language, detected from pnpm-lock.yaml and pyproject.toml"> | <img src="images/screenshot-watched.png" width="200" alt="Watched packages with new versions, and a badge on the DepCart icon"> |
 
 ## Supported registries and tools
 
@@ -82,7 +97,7 @@ Adding dependencies usually means a browser tab per registry: npmjs.com for the 
 - **From a .vsix:** download `depcart-<version>.vsix` from the [latest release](https://github.com/Djain912/depcart/releases/latest) (or the [website](https://djain912.github.io/depcart/)), then in VS Code open the Extensions view, click **...** and choose **Install from VSIX...**, or run:
 
   ```bash
-  code --install-extension depcart-0.0.4.vsix
+  code --install-extension depcart-0.0.6.vsix
   ```
 
 ## How to use

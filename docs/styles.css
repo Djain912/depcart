@@ -138,6 +138,8 @@ h2 { margin: 0; font-family: var(--mono); font-weight: 800; font-size: clamp(30p
 .card-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, rgba(109, 93, 252, 0.25), rgba(31, 181, 201, 0.2)); border: 1px solid rgba(157, 144, 255, 0.35); }
 .card-icon svg { width: 22px; height: 22px; fill: none; stroke: #e7e4ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .card h3 { margin: 18px 0 8px; font-size: 20px; }
+.card-new { border-color: rgba(157, 144, 255, 0.45); }
+.new-badge { display: inline-block; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: linear-gradient(90deg, var(--violet), var(--teal)); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 3px; }
 .card p { margin: 0; color: var(--muted); }
 
 /* project playground */
@@ -174,7 +176,7 @@ h2 { margin: 0; font-family: var(--mono); font-weight: 800; font-size: clamp(30p
 /* screenshot slider: three in a row on wide screens, one in front with two floating behind on small ones */
 .shots { --shot-w: 270px; --side-x: 318px; --side-scale: 0.88; --side-rot: 8deg; max-width: 1000px; margin: 56px auto 0; overflow-x: clip; outline: none; }
 .shots-stage { position: relative; height: calc(var(--shot-w) * 1476 / 688 + 44px); perspective: 1600px; touch-action: pan-y; user-select: none; }
-.shot { position: absolute; top: 0; left: 50%; width: var(--shot-w); margin: 0 0 0 calc(var(--shot-w) / -2); text-align: center; cursor: pointer; transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.65s; }
+.shot { position: absolute; top: 0; left: 50%; width: var(--shot-w); margin: 0 0 0 calc(var(--shot-w) / -2); text-align: center; cursor: pointer; transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.65s, opacity 0.5s; }
 .shot img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); -webkit-user-drag: none; }
 .shot figcaption { margin-top: 14px; color: var(--muted); font-size: 14px; transition: opacity 0.4s; }
 .shot[data-pos='0'] { z-index: 3; transform: none; cursor: default; }
@@ -182,6 +184,9 @@ h2 { margin: 0; font-family: var(--mono); font-weight: 800; font-size: clamp(30p
 .shot[data-pos='0'] figcaption { color: var(--text); font-weight: 600; }
 .shot[data-pos='-1'] { z-index: 2; transform: translateX(calc(var(--side-x) * -1)) scale(var(--side-scale)) rotateY(var(--side-rot)); filter: brightness(0.62) saturate(0.85); }
 .shot[data-pos='1'] { z-index: 2; transform: translateX(var(--side-x)) scale(var(--side-scale)) rotateY(calc(var(--side-rot) * -1)); filter: brightness(0.62) saturate(0.85); }
+.shot:not([data-pos='0']):not([data-pos='1']):not([data-pos='-1']) { z-index: 1; opacity: 0; pointer-events: none; transform: scale(0.7); }
+.shot[data-pos='2'] { transform: translateX(calc(var(--side-x) * 1.25)) scale(0.7); }
+.shot[data-pos='-2'] { transform: translateX(calc(var(--side-x) * -1.25)) scale(0.7); }
 .shot:not([data-pos='0']):hover { filter: brightness(0.85); }
 .shot[data-pos='-1'] img { animation: shot-float 5s ease-in-out infinite alternate; }
 .shot[data-pos='1'] img { animation: shot-float 5s ease-in-out -2.5s infinite alternate; }

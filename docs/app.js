@@ -312,9 +312,8 @@
     const show = (i) => {
       active = (i + shots.length) % shots.length;
       shots.forEach((s, j) => {
-        let pos = j - active;
-        if (pos > 1) pos -= shots.length;
-        if (pos < -1) pos += shots.length;
+        let pos = (((j - active) % shots.length) + shots.length) % shots.length;
+        if (pos > shots.length / 2) pos -= shots.length;
         s.dataset.pos = String(pos);
       });
       dots.forEach((d, j) => d.setAttribute('aria-selected', String(j === active)));

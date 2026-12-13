@@ -1,7 +1,7 @@
 {
   "name": "depcart",
   "displayName": "DepCart: Package Search & Install",
-  "description": "Search npm, PyPI, Go, crates.io, Maven, NuGet, RubyGems, Packagist, pub.dev and Hex from one sidebar, pick exact versions, and get one ready-to-run install command per language for the tool your project uses.",
+  "description": "Search npm, PyPI, Go, crates.io, Maven, NuGet, RubyGems, Packagist, pub.dev and Hex from one sidebar. Check package health, see breaking changes before you upgrade, get the install command your project uses, and watch packages for new versions.",
   "version": "0.0.6",
   "publisher": "djain912",
   "author": {
@@ -49,7 +49,11 @@
     "package manager",
     "pnpm",
     "yarn",
-    "uv"
+    "uv",
+    "changelog",
+    "release notes",
+    "breaking changes",
+    "package updates"
   ],
   "main": "./out/extension.js",
   "activationEvents": [
