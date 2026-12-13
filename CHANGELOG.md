@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.6 (2026-12-13)
+
+- **Watch the packages you care about.** Click the bell next to a package in **Selected** and DepCart checks it for new versions every few hours (6 by default, `depcart.watch.checkIntervalHours`). When a new version is out, a badge appears on the DepCart icon, and the new **Watched packages** list in the sidebar says what's new, marking new major versions. Click a package there to see what changed in it, with its release notes, or mark it as seen. Only the packages you pick are checked, and there are no pop-ups.
+- DepCart now starts when VS Code does, so it can check watched packages in the background. It does nothing until you watch a package.
+
 ## 0.0.5 (2026-12-07)
 
 - **What changed, right next to the version.** Under each package in **Selected**, a line now says what changed in that major version, such as "Breaking changes in 15.0.0". Click it for the breaking changes, a link to the migration guide when the notes have one, and the release notes of every release up to the version you picked, so you don't need a changelog tab open while adding a dependency. Picking an older major shows a "5.x is out" link to the latest one. The notes come from the project's GitHub, GitLab or Codeberg releases (through the ecosyste.ms repository index), or from its changelog file when it doesn't publish releases. Thanks to the user feedback that asked for it.

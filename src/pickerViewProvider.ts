@@ -12,6 +12,7 @@ import type { PackageHealth, Registry } from './registries/types';
 import { searchRegistry, verifySuggestions } from './search';
 import { checkPrograms, pathFinder, type ToolSource } from './toolCheck';
 import { isValidName, isValidVersion } from './validation';
+import type { WatchService } from './watch';
 
 const DEVELOPER_URL = 'https://linkedin.com/in/darshanjain912';
 export const FEEDBACK_URL = 'https://github.com/Djain912/depcart/issues/new/choose';
@@ -31,6 +32,8 @@ type FromWebview =
   | { type: 'versions'; registry: string; name: string }
   | { type: 'health'; items: { registry: string; name: string }[] }
   | { type: 'changelog'; registry: string; name: string; version: string }
+  | { type: 'watch'; registry: string; name: string; version?: string }
+  | { type: 'unwatch'; registry: string; name: string }
   | { type: 'openUrl'; url: string }
   | { type: 'selection'; items: Selection[] }
   | { type: 'setTool'; registry: string; tool: string }
@@ -62,14 +65,32 @@ export class PickerViewProvider implements vscode.WebviewViewProvider {
   private refreshSeq = 0;
   private readonly health = new HealthLookup();
   private readonly changelog = new ChangelogLookup();
+  /** The webview's script has loaded and said hello; messages posted before that are lost. */
+  private ready = false;
+  /** A package to show once the webview is ready (opened from the Watched packages view). */
+  private pendingShow?: { registry: string; name: string; version: string };
 
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly workspaceState: vscode.Memento,
+    private readonly watch?: WatchService,
   ) {}
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
+    this.ready = false;
+    // A hidden view's page is unloaded; it says hello again when it's shown.
+    view.onDidChangeVisibility?.(() => {
+      if (!view.visible) {
+        this.ready = false;
+      }
+    });
+    view.onDidDispose?.(() => {
+      if (this.view === view) {
+        this.view = undefined;
+        this.ready = false;
+      }
+    });
     view.webview.options = {
       enableScripts: true,
       localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, 'media')],
@@ -111,6 +132,13 @@ export class PickerViewProvider implements vscode.WebviewViewProvider {
         return this.lookupHealth(Array.isArray(msg.items) ? msg.items : []);
       case 'changelog':
         return this.releaseNotes(msg.registry, msg.name, msg.version);
+      case 'watch':
+        return this.startWatching(msg.registry, msg.name, typeof msg.version === 'string' ? msg.version : undefined);
+      case 'unwatch':
+        if (typeof msg.registry === 'string' && typeof msg.name === 'string') {
+          await this.watch?.unwatch(msg.registry, msg.name);
+        }
+        return this.postWatching();
       case 'openUrl': {
         // Links in release notes: only absolute http(s) URLs, and VS Code asks before opening them.
         const url = typeof msg.url === 'string' ? safeHref(msg.url) : undefined;
@@ -166,7 +194,48 @@ export class PickerViewProvider implements vscode.WebviewViewProvider {
       })),
       detected,
       ai: await this.aiReady(),
+      watch: !!this.watch,
     });
+    this.ready = true;
+    this.postWatching();
+    this.flushShow();
+  }
+
+  /** Which packages have their bell on. */
+  postWatching(): void {
+    if (this.watch) {
+      this.post({ type: 'watching', keys: this.watch.list.keys() });
+    }
+  }
+
+  private async startWatching(registryId: string, name: string, known: string | undefined): Promise<void> {
+    if (!this.watch) {
+      return;
+    }
+    try {
+      await this.watch.watch(registryId, name, known);
+    } catch (e) {
+      void vscode.window.showWarningMessage(`DepCart couldn't watch ${name}: ${errorMessage(e)}`);
+    }
+    this.postWatching();
+  }
+
+  /**
+   * Opens the sidebar on a package at the given version, with its release notes open. If the page
+   * isn't loaded yet, it's shown as soon as the page says it's ready.
+   */
+  async showPackage(registry: string, name: string, version: string): Promise<void> {
+    this.pendingShow = { registry, name, version };
+    this.flushShow();
+    await vscode.commands.executeCommand(`${PickerViewProvider.viewId}.focus`);
+    this.flushShow();
+  }
+
+  private flushShow(): void {
+    if (this.pendingShow && this.ready && this.view?.visible !== false) {
+      this.post({ type: 'showPackage', ...this.pendingShow });
+      this.pendingShow = undefined;
+    }
   }
 
   private async aiReady(): Promise<boolean> {

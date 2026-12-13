@@ -453,6 +453,20 @@ h3 .count {
   opacity: 1;
 }
 
+/* The bell: watch a package for new versions. */
+.selected .watch {
+  opacity: 0.7;
+}
+
+.selected .watch:hover,
+.selected .watch.on {
+  opacity: 1;
+}
+
+.selected .watch.on {
+  color: var(--vscode-notificationsInfoIcon-foreground, var(--vscode-focusBorder));
+}
+
 /* ---------- Release notes (under each selected package) ---------- */
 
 .notes-line {

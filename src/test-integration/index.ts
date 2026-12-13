@@ -4,10 +4,12 @@
 import { existsSync, promises as fs } from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import type { DepCartApi } from '../extension';
 import { PickerViewProvider } from '../pickerViewProvider';
 import { registries, registryFor } from '../registries';
 import { isOnPath } from '../toolCheck';
 import { isValidVersion } from '../validation';
+import { WATCHED_KEY } from '../watch/watchList';
 
 interface Check {
   name: string;
@@ -111,6 +113,22 @@ const SEARCHES: [registry: string, query: string, expected: string][] = [
   ['hex', 'jason', 'jason'],
 ];
 
+/** One package per registry to watch. */
+const WATCH_ONE_PER_REGISTRY: [registry: string, name: string][] = [
+  ['npm', 'zod'],
+  ['pypi', 'requests'],
+  ['go', 'github.com/gin-gonic/gin'],
+  ['crates', 'serde'],
+  ['maven', 'com.google.guava:guava'],
+  ['nuget', 'Newtonsoft.Json'],
+  ['rubygems', 'rails'],
+  ['packagist', 'monolog/monolog'],
+  ['pub', 'http'],
+  ['hex', 'jason'],
+];
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /** One package per registry; the major release expected to start its line, where it's stable. */
 const RELEASE_NOTES: [registry: string, name: string, version: string, major?: string][] = [
   ['npm', 'next', '15.5.4', '15.0.0'],
@@ -140,10 +158,169 @@ const EXPECTED_TOOLS: Record<string, string> = {
   hex: 'mix',
 };
 
+/**
+ * Watched packages, through the running extension's own watch service: the bell in the sidebar, the
+ * background check, the badge on the DepCart icon, the Watched packages view and its buttons.
+ */
+async function watchChecks(ext: vscode.Extension<DepCartApi> | undefined, full: boolean): Promise<void> {
+  const api = ext?.exports;
+  const watch = api?.watch;
+  const host = fakeWebviewView();
+  if (ext && watch) {
+    new PickerViewProvider(ext.extensionUri, memento(), watch).resolveWebviewView(host.view);
+    // Start from nothing: the test profile may remember packages from an earlier run.
+    for (const w of watch.list.all()) {
+      await watch.unwatch(w.registry, w.name);
+    }
+  }
+
+  await check('watching: the bell is offered and the sidebar learns what is watched', async () => {
+    assert(watch, 'the extension does not expose its watch service');
+    const from = host.mark();
+    host.send({ type: 'ready' });
+    const init = await host.waitFor(from, (m) => m.type === 'init', 10000, 'init message');
+    assert(init.watch === true, 'the sidebar was not told it can watch packages');
+    const watching = await host.waitFor(from, (m) => m.type === 'watching', 5000, 'watching message');
+    assert(Array.isArray(watching.keys) && watching.keys.length === 0, `expected nothing watched, got ${JSON.stringify(watching.keys)}`);
+  });
+
+  let latest = '';
+  await check('the bell: watching zod starts from its latest version, not the one the sidebar had', async () => {
+    assert(watch, 'no watch service');
+    const from = host.mark();
+    host.send({ type: 'watch', registry: 'npm', name: 'zod', version: '3.0.0' });
+    const msg = await host.waitFor(from, (m) => m.type === 'watching' && m.keys.includes('npm:zod'), 30000, 'zod in the watched list');
+    const zod = watch.list.all().find((w) => w.name === 'zod');
+    assert(zod && zod.seen !== '3.0.0' && /^\d+\.\d+\.\d+$/.test(zod.seen), `started from ${zod?.seen}`);
+    latest = zod.seen;
+    assert(!watch.badge, 'a badge appeared although nothing is new');
+    return `watching ${msg.keys.join(', ')} from ${zod.seen}`;
+  });
+
+  await check('a new version: badge on the DepCart icon and a message in the Watched packages view', async () => {
+    assert(watch && latest, 'zod is not watched');
+    // As if zod 3.22.0 had been the latest when the bell was clicked (saved as a newer revision, the
+    // way another window's save would arrive).
+    const stored = watch.list.store.get<{ rev?: number } | undefined>(WATCHED_KEY, undefined);
+    await watch.list.store.update(WATCHED_KEY, { rev: (stored?.rev ?? 0) + 1000, list: [{ registry: 'npm', name: 'zod', seen: '3.22.0' }] });
+    await vscode.commands.executeCommand('depcart.watch.check');
+    const [update] = watch.list.updates();
+    assert(update && update.latest === latest, `expected an update to ${latest}, got ${JSON.stringify(update)}`);
+    assert(update.major, '3.22.0 → 4.x is not flagged as a new major version');
+    assert(watch.badge?.value === 1, `badge is ${JSON.stringify(watch.badge)}`);
+    assert(watch.message?.includes(`zod ${latest} is out, a new major version`), `message is "${watch.message}"`);
+    return `badge ${watch.badge.value} (${watch.badge.tooltip}); "${watch.message}"`;
+  });
+
+  if (full) {
+    await check('opening the update shows zod at its new version with its release notes, and clears the badge', async () => {
+      assert(watch, 'no watch service');
+      // The real sidebar: the command opens it on zod.
+      await vscode.commands.executeCommand('depcart.watch.open', { registry: 'npm', name: 'zod' });
+      assert(!watch.badge, `badge still shows ${JSON.stringify(watch.badge)}`);
+      const zod = watch.list.all().find((w) => w.name === 'zod');
+      assert(zod?.seen === latest && !zod.latest, `zod is ${JSON.stringify(zod)}`);
+      // What the sidebar page gets asked to show.
+      const provider = new PickerViewProvider(ext!.extensionUri, memento(), watch);
+      const page = fakeWebviewView();
+      provider.resolveWebviewView(page.view);
+      const from = page.mark();
+      const shown = provider.showPackage('npm', 'zod', latest);
+      page.send({ type: 'ready' }); // the page loads after the sidebar opens
+      await shown;
+      const msg = await page.waitFor(from, (m) => m.type === 'showPackage', 10000, 'showPackage message');
+      assert(msg.name === 'zod' && msg.version === latest, JSON.stringify(msg));
+      return `seen ${zod.seen}; the sidebar is asked to show zod ${msg.version}`;
+    });
+
+    await check('unsafe names are never watched', async () => {
+      assert(watch, 'no watch service');
+      const from = host.mark();
+      host.send({ type: 'watch', registry: 'npm', name: '--global evil' });
+      const msg = await host.waitFor(from, (m) => m.type === 'watching', 10000, 'watching message');
+      assert(!msg.keys.some((k: string) => k.includes('evil')), 'the unsafe name was watched');
+      assert(!watch.list.all().some((w) => w.name.includes('evil')), 'the unsafe name was saved');
+      return `still watching ${msg.keys.join(', ')}`;
+    });
+  }
+
+  if (full) {
+    await check('the automatic check: waits for the interval, then runs by itself and shows the badge', async () => {
+      assert(watch, 'no watch service');
+      const config = vscode.workspace.getConfiguration('depcart');
+      const rewind = async () => {
+        const stored = watch.list.store.get<{ rev?: number } | undefined>(WATCHED_KEY, undefined);
+        await watch.list.store.update(WATCHED_KEY, { rev: (stored?.rev ?? 0) + 1000, list: [{ registry: 'npm', name: 'zod', seen: '3.22.0' }] });
+      };
+      try {
+        // Checked a minute ago, every 5 hours: not due. Changing the setting makes DepCart look whether a check is due.
+        await rewind();
+        await watch.list.setLastCheck(Date.now() - 60_000);
+        await config.update('watch.checkIntervalHours', 5, vscode.ConfigurationTarget.Global);
+        await sleep(4000);
+        assert(watch.list.updates().length === 0, 'it checked before the interval had passed');
+        // Last checked 6 hours ago, every 4 hours: due, so it checks on its own.
+        await watch.list.setLastCheck(Date.now() - 6 * 60 * 60 * 1000);
+        const started = Date.now();
+        await config.update('watch.checkIntervalHours', 4, vscode.ConfigurationTarget.Global);
+        for (let i = 0; i < 60 && !watch.list.updates().length; i++) {
+          await sleep(500);
+        }
+        const [update] = watch.list.updates();
+        assert(update?.name === 'zod' && update.major, `no update found by the automatic check: ${JSON.stringify(watch.list.all())}`);
+        assert(watch.badge?.value === 1, `badge is ${JSON.stringify(watch.badge)}`);
+        assert(watch.list.lastCheck() >= started, 'the check time was not recorded');
+        return `not checked while not due; checked by itself when due: zod 3.22.0 → ${update.latest}, badge ${watch.badge.value}`;
+      } finally {
+        await config.update('watch.checkIntervalHours', undefined, vscode.ConfigurationTarget.Global);
+      }
+    });
+  }
+
+  await check('stop watching, from the view and from the bell', async () => {
+    assert(watch, 'no watch service');
+    await vscode.commands.executeCommand('depcart.watch.remove', { registry: 'npm', name: 'zod' });
+    assert(watch.list.all().length === 0, 'zod is still watched after Stop Watching');
+    assert(!watch.badge, 'a badge is left');
+    let from = host.mark();
+    host.send({ type: 'watch', registry: 'npm', name: 'zod' });
+    await host.waitFor(from, (m) => m.type === 'watching' && m.keys.includes('npm:zod'), 30000, 'zod watched again');
+    from = host.mark();
+    host.send({ type: 'unwatch', registry: 'npm', name: 'zod' });
+    const msg = await host.waitFor(from, (m) => m.type === 'watching', 10000, 'watching message');
+    assert(msg.keys.length === 0 && watch.list.all().length === 0, `still watching ${JSON.stringify(msg.keys)}`);
+  });
+
+  if (full) {
+    await check('watching works on all ten registries: each one finds the latest version and checks it', async () => {
+      assert(watch, 'no watch service');
+      try {
+        await Promise.all(WATCH_ONE_PER_REGISTRY.map(([registry, name]) => watch.watch(registry, name)));
+        const all = watch.list.all();
+        const missing = WATCH_ONE_PER_REGISTRY.filter(([r, n]) => !all.some((w) => w.registry === r && w.name === n));
+        assert(missing.length === 0, `not watched: ${missing.map(([r, n]) => `${r} ${n}`).join(', ')}`);
+        const odd = all.filter((w) => !isValidVersion(registryFor(w.registry), w.seen));
+        assert(odd.length === 0, `not a valid version: ${odd.map((w) => `${w.name} "${w.seen}"`).join(', ')}`);
+        await vscode.commands.executeCommand('depcart.watch.check');
+        const after = watch.list.all();
+        const failed = after.filter((w) => w.error);
+        assert(failed.length === 0, `check failed for ${failed.map((w) => `${w.name}: ${w.error}`).join('; ')}`);
+        assert(after.every((w) => w.checked), 'not every package was checked');
+        assert(watch.list.updates().length === 0 && !watch.badge, 'something just watched shows as new');
+        return after.map((w) => `${w.registry} ${w.name} ${w.seen}`).join(', ');
+      } finally {
+        for (const [registry, name] of WATCH_ONE_PER_REGISTRY) {
+          await watch.unwatch(registry, name);
+        }
+      }
+    });
+  }
+}
+
 /** Everything, end to end, in a trusted folder. */
 async function trustedChecks(): Promise<void> {
   const workspace = process.env.DEPCART_TEST_WORKSPACE ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '';
-  const ext = vscode.extensions.getExtension('djain912.depcart');
+  const ext = vscode.extensions.getExtension<DepCartApi>('djain912.depcart');
 
   await check('extension is installed and activates in the host', async () => {
     assert(ext, 'extension djain912.depcart not found');
@@ -429,6 +606,21 @@ async function trustedChecks(): Promise<void> {
     return `refused: ${msg.error}`;
   });
 
+  await check('manifest: the Watched packages view, its buttons, the check interval, and a background start', async () => {
+    const pkg = ext?.packageJSON;
+    assert(pkg?.contributes?.views?.depcart?.some((v: Message) => v.id === 'depcart.watched'), 'no Watched packages view');
+    assert(pkg.activationEvents?.includes('onStartupFinished'), "DepCart doesn't start with VS Code, so nothing would check in the background");
+    const commands = await vscode.commands.getCommands(true);
+    for (const id of ['depcart.watch.check', 'depcart.watch.open', 'depcart.watch.markSeen', 'depcart.watch.markAllSeen', 'depcart.watch.remove']) {
+      assert(commands.includes(id), `${id} is not registered`);
+    }
+    const hours = vscode.workspace.getConfiguration('depcart').get<number>('watch.checkIntervalHours');
+    assert(hours === 6, `depcart.watch.checkIntervalHours is ${hours}`);
+    return 'view, 5 commands, checks every 6 hours by default';
+  });
+
+  await watchChecks(ext, true);
+
   await check('"DepCart: Search Packages" opens the sidebar', async () => {
     const commands = await vscode.commands.getCommands(true);
     assert(commands.includes('depcart.search'), 'depcart.search command is not registered');
@@ -447,7 +639,7 @@ async function trustedChecks(): Promise<void> {
 /** In Restricted Mode DepCart must still show up and search, but never run anything in the folder. */
 async function restrictedChecks(): Promise<void> {
   const workspace = process.env.DEPCART_TEST_WORKSPACE ?? '';
-  const ext = vscode.extensions.getExtension('djain912.depcart');
+  const ext = vscode.extensions.getExtension<DepCartApi>('djain912.depcart');
 
   await check('the test window really is in Restricted Mode', async () => {
     assert(!vscode.workspace.isTrusted, 'the workspace is trusted, so this run proves nothing');
@@ -522,6 +714,8 @@ async function restrictedChecks(): Promise<void> {
       await vscode.env.clipboard.writeText(saved);
     }
   });
+
+  await watchChecks(ext, false);
 
   await check('Run in terminal runs nothing in Restricted Mode', async () => {
     const before = vscode.window.terminals.length;

@@ -2,7 +2,7 @@
   "name": "depcart",
   "displayName": "DepCart: Package Search & Install",
   "description": "Search npm, PyPI, Go, crates.io, Maven, NuGet, RubyGems, Packagist, pub.dev and Hex from one sidebar, pick exact versions, and get one ready-to-run install command per language for the tool your project uses.",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "publisher": "djain912",
   "author": {
     "name": "Djain912",
@@ -52,7 +52,9 @@
     "uv"
   ],
   "main": "./out/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
@@ -82,6 +84,13 @@
           "type": "webview",
           "id": "depcart.picker",
           "name": "Packages"
+        },
+        {
+          "id": "depcart.watched",
+          "name": "Watched packages",
+          "when": "depcart.watching",
+          "contextualTitle": "DepCart",
+          "icon": "media/icon.svg"
         }
       ]
     },
@@ -97,6 +106,36 @@
         "title": "Send Feedback or Request a Feature",
         "category": "DepCart",
         "icon": "$(feedback)"
+      },
+      {
+        "command": "depcart.watch.check",
+        "title": "Check Watched Packages for New Versions",
+        "category": "DepCart",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "depcart.watch.markAllSeen",
+        "title": "Mark All as Seen",
+        "category": "DepCart",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "depcart.watch.open",
+        "title": "Show What Changed",
+        "category": "DepCart",
+        "icon": "$(book)"
+      },
+      {
+        "command": "depcart.watch.markSeen",
+        "title": "Mark as Seen",
+        "category": "DepCart",
+        "icon": "$(check)"
+      },
+      {
+        "command": "depcart.watch.remove",
+        "title": "Stop Watching",
+        "category": "DepCart",
+        "icon": "$(bell-slash)"
       }
     ],
     "menus": {
@@ -105,6 +144,65 @@
           "command": "depcart.feedback",
           "when": "view == depcart.picker",
           "group": "navigation"
+        },
+        {
+          "command": "depcart.watch.markAllSeen",
+          "when": "view == depcart.watched && depcart.watchUpdates",
+          "group": "navigation@1"
+        },
+        {
+          "command": "depcart.watch.check",
+          "when": "view == depcart.watched",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "depcart.watch.markSeen",
+          "when": "view == depcart.watched && viewItem == depcart.update",
+          "group": "inline@1"
+        },
+        {
+          "command": "depcart.watch.remove",
+          "when": "view == depcart.watched",
+          "group": "inline@2"
+        },
+        {
+          "command": "depcart.watch.open",
+          "when": "view == depcart.watched",
+          "group": "1_watch@1"
+        },
+        {
+          "command": "depcart.watch.markSeen",
+          "when": "view == depcart.watched && viewItem == depcart.update",
+          "group": "1_watch@2"
+        },
+        {
+          "command": "depcart.watch.remove",
+          "when": "view == depcart.watched",
+          "group": "1_watch@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "depcart.watch.check",
+          "when": "depcart.watching"
+        },
+        {
+          "command": "depcart.watch.markAllSeen",
+          "when": "depcart.watchUpdates"
+        },
+        {
+          "command": "depcart.watch.open",
+          "when": "false"
+        },
+        {
+          "command": "depcart.watch.markSeen",
+          "when": "false"
+        },
+        {
+          "command": "depcart.watch.remove",
+          "when": "false"
         }
       ]
     },
@@ -115,6 +213,14 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "When registry search finds nothing, ask VS Code's language model (for example GitHub Copilot) to suggest package names. Suggestions are only shown if they exist on the registry, and are marked **AI**."
+        },
+        "depcart.watch.checkIntervalHours": {
+          "type": "number",
+          "default": 6,
+          "minimum": 1,
+          "maximum": 168,
+          "scope": "application",
+          "markdownDescription": "How often DepCart checks the packages you watch for new versions, in hours. Watch a package with the bell next to it in **Selected**. DepCart checks only while you watch at least one package, and only asks the registries of the packages you watch."
         }
       }
     }

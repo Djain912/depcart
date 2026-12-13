@@ -45,6 +45,7 @@ Adding dependencies usually means a browser tab per registry: npmjs.com for the 
 - **Package health at a glance.** Every result shows how widely it's used (monthly or all-time downloads, or how many packages depend on it), when it was last released and when its repository last got a commit. Deprecated packages, archived repositories and packages with no release or commit in over 2 years are flagged, so abandoned libraries stand out before you add them. Hover for exact numbers and dates.
 - **Every version, not just the latest.** Pick any published version from a dropdown, grouped by major version (`4.x`, `3.x`); stable releases come first so hundreds of nightly builds don't bury them.
 - **What changed, right next to the version.** Under each version picker, DepCart shows the breaking changes of that major version (for example "Breaking changes in 15.0.0") and the release notes of every release up to the one you picked, so you don't need a changelog tab open. Migration guides linked from the notes are one click away, and if you pick an older major, a "5.x is out" link takes you to the latest one. Notes come from the project's GitHub, GitLab or Codeberg releases, or from its changelog file (`CHANGELOG.md`, `HISTORY.md`, ...) when it doesn't publish releases.
+- **Watch the packages you care about.** Click the bell next to a package in **Selected** and DepCart checks it for new versions every few hours, in the background. When one is out, a badge appears on the DepCart icon, and the **Watched packages** list in the sidebar says what's new ("react 19.0.0 is out, a new major version"). Click it to see what changed. Only the packages you pick are watched, and there are no pop-ups.
 - **One command per language, never mixed.** npm packages and Go modules end up in separate commands, each ready to copy or run.
 - **Every install tool a language offers.** Switch with one click, and DepCart remembers your choice per project.
 - **Knows your project.** `pnpm-lock.yaml` means pnpm, `uv.lock` means uv, `[tool.poetry]` means poetry, a Flutter `pubspec.yaml` means `flutter pub add`, and so on.
@@ -91,6 +92,7 @@ Adding dependencies usually means a browser tab per registry: npmjs.com for the 
 3. Check the health line under each result (downloads, last release, last commit), then press **+** next to each package you want. Click a name to open its page first.
 4. Under **Selected**, pick a version for each package (the latest release is chosen for you). The line under it says what changed: click it to see the breaking changes of that major version and the release notes up to your version.
 5. Under **Install**, pick the tool if you need a different one, then **Copy** or **Run in terminal**.
+6. Optional: click the bell next to a package to watch it. When a new version comes out, the DepCart icon shows a badge; open the sidebar and click the package under **Watched packages** to see what changed. Use the buttons on a package to mark it as seen or stop watching it.
 
 ### How the install tool is chosen
 
@@ -118,6 +120,7 @@ DepCart has no servers of its own and collects no telemetry.
 - **Search text** goes to the registries you have switched on (npm, PyPI, pkg.go.dev and the Go module proxy, crates.io, Maven Central, NuGet, RubyGems, Packagist, pub.dev, Hex) and to [packages.ecosyste.ms](https://packages.ecosyste.ms), the backup search index.
 - **Package health** (downloads, last release, last commit, deprecated and archived flags) comes from the [ecosyste.ms](https://ecosyste.ms) package index: DepCart sends it the names of the results on screen. Answers are kept in memory for 30 minutes. The index updates daily, so a release from the last day may not show yet. Maven Central's release dates aren't shown because the index's are out of date.
 - **Release notes** for the packages you select: DepCart sends the package name to the ecosyste.ms package index to find its source repository, reads that repository's release notes from the [ecosyste.ms repository index](https://repos.ecosyste.ms), and, when the notes aren't there, downloads its changelog file from the repository host (raw.githubusercontent.com, gitlab.com or codeberg.org). Answers are kept in memory for 30 minutes. Release notes are shown as plain text: HTML and images in them are left out, and links open only after VS Code asks you.
+- **Watched packages:** every few hours (6 by default), DepCart asks the registry of each package you watch for its latest version. Nothing is checked while you watch no packages. The list of watched packages is kept in VS Code's storage on your machine, and Settings Sync carries it to your other machines if you use it.
 - **AI suggestions** (only when the registries find nothing, or when you click "Ask AI") send your search text to the language model you use in VS Code, such as GitHub Copilot. VS Code asks for your permission the first time. Turn it off with the `depcart.aiFallback` setting.
 - **Python fallback search** may download PyPI's official list of project names once (about 10 MB) and cache it for 7 days in VS Code's extension storage.
 - **Your project files never leave your machine.** DepCart only reads the names and a few config files at the top of your workspace folder to detect languages and tools.
@@ -128,11 +131,12 @@ DepCart has no servers of its own and collects no telemetry.
 | Setting | Default | Description |
 |---|---|---|
 | `depcart.aiFallback` | `true` | Ask VS Code's language model for package names when registry search finds nothing. Suggestions are only shown if they exist on the registry, and are marked **AI**. |
+| `depcart.watch.checkIntervalHours` | `6` | How often DepCart checks the packages you watch for new versions, in hours (1 to 168). |
 
 ## Requirements
 
 - VS Code 1.90 or newer.
-- Works in Restricted Mode too: you can search, check package health and release notes, and copy commands. **Run in terminal** needs a trusted folder, because installing can run the project's own scripts and config.
+- Works in Restricted Mode too: you can search, check package health and release notes, watch packages, and copy commands. **Run in terminal** needs a trusted folder, because installing can run the project's own scripts and config.
 - The package manager you choose must be installed for "Run in terminal" to work (for example `pnpm` or `uv`).
 - AI suggestions need a language model extension, such as GitHub Copilot Chat, signed in.
 
@@ -144,6 +148,7 @@ DepCart has no servers of its own and collects no telemetry.
 - Maven, Gradle and Mix have no "add dependency" command, so those languages get a snippet to paste into your build file.
 - `cargo add serde@1.0.200` uses Cargo's default (compatible-version) requirement, so Cargo may pick a newer 1.0.x.
 - Release notes only come from repositories on GitHub, GitLab and Codeberg. Breaking changes are found when the notes mark them (a "Breaking changes" or "Major changes" heading, or lines starting with `BREAKING`, `[Breaking]` or `feat!:`). Some projects keep a major's notes only on their website (zod 4's are a migration guide on zod.dev); DepCart then shows the closest notes it has, such as the major's beta, and links to the releases page. Versions based on dates (`2025.8.3`) have no "major", so only their release notes are shown.
+- Watching follows each package's latest release. A fix released for an older major version (say 14.2.36 while 16.x is the latest) doesn't show as new. Up to 100 packages can be watched.
 
 Ideas and bug reports are welcome in [Issues](https://github.com/Djain912/depcart/issues).
 

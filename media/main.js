@@ -68,6 +68,9 @@
   const releasesOpen = new Set();
   /** @type {Map<string, HTMLElement>} Where each selected package's release notes go, so they update without redrawing the list. */
   const notesSlots = new Map();
+  /** Packages watched for new versions (the bell), as the extension last reported them. */
+  let watching = new Set();
+  let watchAvailable = false;
 
   // The extension always answers well within these; they only guard against a host that has gone away.
   const SEARCH_WATCHDOG_MS = 25000;
@@ -111,6 +114,8 @@
     chevron: 'M9.3 6.7 10.7 5.3 17.4 12l-6.7 6.7-1.4-1.4 5.3-5.3z',
     close: 'M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z',
     warning: 'M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z',
+    bell: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z',
+    bellOn: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
   };
 
   function svg(/** @type {string} */ path, /** @type {string} */ cls) {
@@ -717,6 +722,52 @@
     notesSlots.get(keyOf(item))?.replaceChildren(...notesSummary(item));
   }
 
+  /** The bell next to a selected package: DepCart checks watched packages for new versions in the background. */
+  function watchButton(/** @type {Item} */ item) {
+    if (!watchAvailable) return null;
+    const on = watching.has(keyOf(item));
+    return h(
+      'button',
+      {
+        class: `icon-button watch${on ? ' on' : ''}`,
+        'aria-pressed': String(on),
+        'aria-label': `Watch ${item.name} for new versions`,
+        title: on
+          ? `Watching ${item.name}: DepCart shows a badge when a new version is out. Click to stop watching.`
+          : `Watch ${item.name}: DepCart checks for new versions every few hours and shows a badge when one is out`,
+        onclick: () => {
+          const key = keyOf(item);
+          if (watching.has(key)) {
+            watching.delete(key);
+            vscode.postMessage({ type: 'unwatch', registry: item.registry, name: item.name });
+          } else {
+            watching.add(key);
+            vscode.postMessage({ type: 'watch', registry: item.registry, name: item.name, version: item.latest || undefined });
+          }
+          renderSelected();
+        },
+      },
+      svg(on ? GLYPHS.bellOn : GLYPHS.bell, 'glyph'),
+    );
+  }
+
+  /** Opened from the Watched packages view: the package at its new version, with its release notes open. */
+  function showPackage(/** @type {{registry: string, name: string, version: string}} */ msg) {
+    let item = selected.find((s) => s.registry === msg.registry && s.name === msg.name);
+    if (!item) {
+      item = { registry: msg.registry, name: msg.name, version: msg.version, versions: [msg.version], prereleases: [], latest: msg.version, loading: true };
+      selected.push(item);
+    } else {
+      item.loading = true; // its version list may be old: load it again, which picks the latest version
+    }
+    requestVersions(item);
+    const key = keyOf(item);
+    notesOpen.add(key);
+    releasesOpen.add(`${key}@${msg.version}`);
+    refresh();
+    selectedEl.querySelector(`li[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'start' });
+  }
+
   function renderSelected() {
     countEl.textContent = selected.length ? String(selected.length) : '';
     clearBtn.hidden = selected.length === 0;
@@ -743,13 +794,14 @@
         picker.value = item.version;
         return h(
           'li',
-          {},
+          { 'data-key': keyOf(item) },
           h(
             'div',
             { class: 'line' },
             registryIcon(item.registry),
             packageLink(item),
             picker,
+            watchButton(item),
             h(
               'button',
               { class: 'icon-button remove', title: 'Remove', 'aria-label': `Remove ${item.name}`, onclick: () => remove(item) },
@@ -946,6 +998,7 @@
         registries = msg.registries;
         detected = msg.detected;
         aiAvailable = msg.ai;
+        watchAvailable = !!msg.watch;
         if (chosen) chosen = chosen.filter((id) => info(id));
         renderToggles();
         renderSelected();
@@ -1032,6 +1085,13 @@
       }
       case 'commands':
         renderCommands(msg);
+        break;
+      case 'watching':
+        watching = new Set(msg.keys);
+        renderSelected();
+        break;
+      case 'showPackage':
+        showPackage(msg);
         break;
     }
   });
