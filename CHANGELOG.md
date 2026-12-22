@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.8 (2026-12-22)
+
+- Easier to find on the Marketplace: a clearer description and more search keywords. New guides on the website, linked from the README, and a new 30-second launch video. The extension itself is unchanged from 0.0.6.
+
 ## 0.0.7 (2026-12-22)
 
 - A new 28-second launch video with a voiceover, and a refreshed README and Marketplace page: highlights of every feature, a new demo GIF and current screenshots. The extension itself is unchanged from 0.0.6.

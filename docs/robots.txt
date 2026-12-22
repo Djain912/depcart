@@ -1,0 +1,5 @@
+# Everyone is welcome, including AI search and assistant crawlers.
+User-agent: *
+Allow: /
+
+Sitemap: https://djain912.github.io/depcart/sitemap.xml

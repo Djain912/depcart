@@ -46,7 +46,7 @@ Adding one dependency usually means a pile of browser tabs: the registry page, t
 - **Spot abandoned packages.** Downloads, last release and last commit under every result. Archived, deprecated and stale packages are flagged.
 - **See what breaks before you upgrade.** The breaking changes and release notes of the version you pick, right under the version picker.
 - **The command your project expects.** `pnpm-lock.yaml` means `pnpm add`, `uv.lock` means `uv add`. One command per language: copy it or run it in a terminal.
-- **Watch packages for new versions** *(new)*. A badge on the DepCart icon tells you when a package you watch has a new version.
+- **Watch packages for new versions** *(new)*. An update notifier for the packages you pick: a badge on the DepCart icon tells you when one has a new version.
 - **Free, open source and private.** No account, no telemetry, and it works in Restricted Mode.
 
 <p align="center">
@@ -99,7 +99,7 @@ Adding one dependency usually means a pile of browser tabs: the registry page, t
 - **From a .vsix:** download `depcart-<version>.vsix` from the [latest release](https://github.com/Djain912/depcart/releases/latest) (or the [website](https://djain912.github.io/depcart/)), then in VS Code open the Extensions view, click **...** and choose **Install from VSIX...**, or run:
 
   ```bash
-  code --install-extension depcart-0.0.7.vsix
+  code --install-extension depcart-0.0.8.vsix
   ```
 
 ## How to use
@@ -156,6 +156,13 @@ DepCart has no servers of its own and collects no telemetry.
 - Works in Restricted Mode too: you can search, check package health and release notes, watch packages, and copy commands. **Run in terminal** needs a trusted folder, because installing can run the project's own scripts and config.
 - The package manager you choose must be installed for "Run in terminal" to work (for example `pnpm` or `uv`).
 - AI suggestions need a language model extension, such as GitHub Copilot Chat, signed in.
+
+## Guides
+
+- [Search and install packages from VS Code](https://djain912.github.io/depcart/guides/vscode-package-manager/): commands for npm, Python, NuGet, Rust and more, and which tool your lockfile means
+- [How to check if a package is abandoned](https://djain912.github.io/depcart/guides/abandoned-packages/)
+- [How to see breaking changes before you upgrade a package](https://djain912.github.io/depcart/guides/breaking-changes/)
+- [How to get notified when a package has a new version](https://djain912.github.io/depcart/guides/package-update-notifications/): DepCart, Dependabot, GitHub release notifications and feeds compared
 
 ## Known limitations
 

@@ -21,4 +21,24 @@
       <video:publication_date>2026-12-22</video:publication_date>
     </video:video>
   </url>
+  <url>
+    <loc>https://djain912.github.io/depcart/guides/vscode-package-manager/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-install.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://djain912.github.io/depcart/guides/abandoned-packages/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-search.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://djain912.github.io/depcart/guides/breaking-changes/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-release-notes.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://djain912.github.io/depcart/guides/package-update-notifications/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <image:image><image:loc>https://djain912.github.io/depcart/assets/screenshot-watched.png</image:loc></image:image>
+  </url>
 </urlset>

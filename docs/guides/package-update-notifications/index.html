@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Package Update Notifications for npm, PyPI &amp; More | DepCart</title>
+  <meta name="description" content="Five ways to watch npm, PyPI, NuGet, crates.io and other packages for new versions: a badge in VS Code, Dependabot, GitHub release alerts, feeds and the command line.">
+  <meta name="author" content="Darshan Jain">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://djain912.github.io/depcart/guides/package-update-notifications/">
+  <meta property="og:site_name" content="DepCart">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://djain912.github.io/depcart/guides/package-update-notifications/">
+  <meta property="og:title" content="How to get notified when a package has a new version">
+  <meta property="og:description" content="Five ways to watch npm, PyPI, NuGet, crates.io and other packages for new versions: a badge in VS Code, Dependabot, GitHub release alerts, feeds and the command line.">
+  <meta property="og:image" content="https://djain912.github.io/depcart/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DepCart: Ten registries. One sidebar.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0B0B12">
+  <link rel="icon" type="image/png" sizes="128x128" href="../../assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <link rel="apple-touch-icon" href="../../assets/icon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "How to get notified when a package has a new version", "description": "Five ways to watch npm, PyPI, NuGet, crates.io and other packages for new versions: a badge in VS Code, Dependabot, GitHub release alerts, feeds and the command line.", "url": "https://djain912.github.io/depcart/guides/package-update-notifications/", "mainEntityOfPage": "https://djain912.github.io/depcart/guides/package-update-notifications/", "image": "https://djain912.github.io/depcart/assets/og-image.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "Darshan Jain", "url": "https://github.com/Djain912"}, "about": {"@type": "SoftwareApplication", "name": "DepCart", "url": "https://djain912.github.io/depcart/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DepCart", "item": "https://djain912.github.io/depcart/"}, {"@type": "ListItem", "position": 2, "name": "How to get notified when a package has a new version", "item": "https://djain912.github.io/depcart/guides/package-update-notifications/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css?v=8">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="../../" aria-label="DepCart home"><img src="../../assets/icon.png" alt="" width="32" height="32"><span>DepCart</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="../../#features">Features</a>
+      <a href="../../#video">Video</a>
+      <a href="../../#guides">Guides</a>
+      <a href="../../#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Djain912/depcart" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg> GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install</a>
+    </div>
+  </header>
+
+  <main>
+    <article class="guide">
+      <p class="crumbs"><a href="../../">DepCart</a> / <a href="../../#guides">Guides</a></p>
+      <h1>How to get notified when a package has a new version</h1>
+<p class="lede">To hear about new versions of a few packages while you code, watch them in VS Code with DepCart: click the bell next to a package, and a badge appears when a new version is out. To keep a whole repository up to date, use Dependabot or Renovate, which open pull requests. For a single project, GitHub release notifications or a feed are enough.</p>
+<h2>The five options side by side</h2>
+<div class="table"><table><thead><tr><th scope="col">Method</th><th scope="col">What it watches</th><th scope="col">How it tells you</th></tr></thead><tbody><tr><td><b>DepCart</b> (VS Code)</td><td>The packages you pick, from npm, PyPI, Go, crates.io, Maven Central, NuGet, RubyGems, Packagist, pub.dev and Hex</td><td>A badge on its icon and a list in the sidebar</td></tr><tr><td><b>Dependabot</b> or <b>Renovate</b></td><td>Every dependency in a repository</td><td>Pull requests that update the version</td></tr><tr><td><b>GitHub release notifications</b></td><td>One GitHub repository</td><td>GitHub notification or email</td></tr><tr><td><b>RSS and Atom feeds</b></td><td>One project</td><td>An entry in your feed reader or chat app</td></tr><tr><td><b>Command line</b></td><td>What your project has installed</td><td>A list, whenever you run it</td></tr></tbody></table></div>
+<h2>Watch packages in VS Code with DepCart</h2>
+<ol>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install DepCart</a> and click its icon in the Activity Bar.</li>
+<li>Search for a package, for example <code>react</code>, <code>requests</code> or <code>serde</code>, and press <b>+</b>.</li>
+<li>Under <b>Selected</b>, click the bell next to it.</li>
+</ol>
+<p>DepCart then asks that package's registry for its latest version every 6 hours. You can change that to anything from 1 to 168 hours with the <code>depcart.watch.checkIntervalHours</code> setting. When a new version is out, the DepCart icon gets a badge and the <b>Watched packages</b> list says what's new, including whether it's a new major version. Click the package to read what changed. There are no pop-ups.</p>
+<figure><img src="../../assets/screenshot-watched.png" alt="DepCart sidebar in VS Code: the Watched packages list shows new versions, with a badge on the DepCart icon" width="688" height="1476" loading="lazy"><figcaption>Watched packages, with a badge when something new is out.</figcaption></figure>
+<p><b>Good to know:</b> DepCart watches only the packages you pick, up to 100. It follows each package's latest release, so a fix for an older major version doesn't show as new. It doesn't scan your project or open pull requests.</p>
+<h2>Dependabot and Renovate: updates for a whole repository</h2>
+<p>If you want every dependency in a repository kept current, let a bot do it. <a href="https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/about-dependabot-version-updates" target="_blank" rel="noopener">Dependabot version updates</a> are built into GitHub: add a <code>.github/dependabot.yml</code> file and it opens a pull request for each update, on a schedule you choose.</p>
+<pre><code>version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"</code></pre>
+<p><a href="https://docs.renovatebot.com/" target="_blank" rel="noopener">Renovate</a> does the same job with more ways to group and schedule updates, and it also runs on GitLab and Bitbucket.</p>
+<h2>GitHub release notifications</h2>
+<p>On the package's GitHub repository, open <b>Watch</b>, choose <b>Custom</b>, tick <b>Releases</b> and click <b>Apply</b>. GitHub then notifies you about each release and leaves out issues and pull requests. This only works for projects that publish GitHub releases, and some only push tags or publish to the registry.</p>
+<h2>RSS and Atom feeds</h2>
+<ul>
+<li>GitHub releases of any public repository: <code>https://github.com/OWNER/REPO/releases.atom</code></li>
+<li>Python packages on PyPI: <code>https://pypi.org/rss/project/NAME/releases.xml</code></li>
+</ul>
+<h2>Check for updates from the command line</h2>
+<p>These commands list what's out of date in the current project. They tell you nothing until you run them.</p>
+<div class="table"><table><thead><tr><th scope="col">Ecosystem</th><th scope="col">Command</th></tr></thead><tbody><tr><td>npm / pnpm</td><td><code>npm outdated</code>, <code>pnpm outdated</code></td></tr><tr><td>Python</td><td><code>pip list --outdated</code>, <code>poetry show --outdated</code></td></tr><tr><td>Go</td><td><code>go list -m -u all</code></td></tr><tr><td>.NET</td><td><code>dotnet list package --outdated</code></td></tr><tr><td>Ruby</td><td><code>bundle outdated</code></td></tr><tr><td>PHP</td><td><code>composer outdated</code></td></tr><tr><td>Dart / Flutter</td><td><code>dart pub outdated</code>, <code>flutter pub outdated</code></td></tr><tr><td>Elixir</td><td><code>mix hex.outdated</code></td></tr></tbody></table></div>
+<h2>Which one should you use?</h2>
+<ul>
+<li><b>A few packages you care about</b>, such as your framework or a library you're waiting on a fix for: DepCart.</li>
+<li><b>A shared repository</b> that has to stay patched: Dependabot or Renovate.</li>
+<li><b>One tool or project</b> you follow: GitHub release notifications or a feed.</li>
+</ul>
+<p>They work well together. A bot keeps the repository current, and the badge tells you early about the releases you want to read about yourself.</p>
+      <div class="guide-cta">
+        <p><b>DepCart</b> is a free, open-source VS Code extension. No account and no telemetry.</p>
+        <a class="btn btn-primary btn-lg" href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install from Marketplace</a>
+      </div>
+      <p class="crumbs">By Darshan Jain, who builds DepCart. Updated <time datetime="2026-12-22">22 December 2026</time>.</p>
+      <h2>More guides</h2>
+      <div class="help-grid">
+        <a class="help-card" href="../vscode-package-manager/"><h3>Install packages from VS Code</h3><p>npm, Python, NuGet, Rust, PHP and more: which command each project needs.</p><span class="help-go">Read the guide →</span></a>
+        <a class="help-card" href="../abandoned-packages/"><h3>Spot abandoned packages</h3><p>What to check on npm, PyPI and other registries before you add a dependency.</p><span class="help-go">Read the guide →</span></a>
+        <a class="help-card" href="../breaking-changes/"><h3>See what breaks first</h3><p>Find the breaking changes of a new major version before you upgrade.</p><span class="help-go">Read the guide →</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><img src="../../assets/icon.png" alt="" width="24" height="24"> DepCart</div>
+    <p><a href="../../">Home</a> · <a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Marketplace</a> · <a href="https://github.com/Djain912/depcart" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Djain912/depcart/issues/new/choose" target="_blank" rel="noopener">Feedback</a> · MIT License</p>
+  </footer>
+</body>
+</html>

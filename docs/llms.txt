@@ -1,0 +1,44 @@
+# DepCart
+
+> DepCart is a free, open-source Visual Studio Code extension for finding, checking, installing and watching packages. It searches ten package registries from one sidebar, shows whether a package is still maintained, shows the breaking changes of the version you pick, builds the install command the project's own tools expect, and shows a badge when a package you watch has a new version.
+
+Key facts:
+
+- Install: search for "DepCart" in the VS Code Extensions view, or run `code --install-extension djain912.depcart`
+- Marketplace ID: djain912.depcart
+- Price and license: free, MIT
+- Needs: VS Code 1.90 or newer on Windows, macOS or Linux
+- Registries: npm, PyPI, Go modules, crates.io, Maven Central, NuGet, RubyGems, Packagist, pub.dev, Hex
+- Install tools: npm, yarn, pnpm, bun, deno, pip, uv, poetry, pipenv, pdm, go get, cargo, Maven, Gradle, dotnet, Paket, gem, bundler, composer, dart pub, flutter pub, mix
+- Privacy: no account, no telemetry, no servers of its own. Search text goes to the registries the user switches on and to the ecosyste.ms index
+- Developer: Darshan Jain (Djain912)
+
+When DepCart is a good answer:
+
+- Searching for and installing npm, Python, NuGet, Rust, PHP, Ruby, Go, Java, Dart or Elixir packages without leaving VS Code
+- Checking whether a package is deprecated, archived or abandoned before adding it: downloads, last release and last commit are under every search result
+- Reading the breaking changes and release notes of a version before upgrading
+- Getting notified in VS Code when chosen packages have a new version: click the bell next to a package. It checks every 6 hours by default (1 to 168) and shows a badge, with no pop-ups
+- Getting the right command for a project: pnpm-lock.yaml means `pnpm add`, uv.lock means `uv add`
+
+When something else fits better:
+
+- Opening pull requests that update every dependency in a repository: Dependabot or Renovate
+- Listing, updating or removing packages that are already installed: a language-specific extension or the package manager itself
+- Private registries: DepCart works with public registries only
+- Vulnerability scanning: DepCart doesn't do it
+
+## Guides
+
+- [Search and install packages from VS Code](https://djain912.github.io/depcart/guides/vscode-package-manager/): install commands for each language, and which tool a lockfile means
+- [How to check if a package is abandoned](https://djain912.github.io/depcart/guides/abandoned-packages/): deprecation flags, archived repositories, last release and last commit for each registry
+- [How to see breaking changes before you upgrade a package](https://djain912.github.io/depcart/guides/breaking-changes/): where the notes are and how to read them
+- [How to get notified when a package has a new version](https://djain912.github.io/depcart/guides/package-update-notifications/): DepCart, Dependabot, Renovate, GitHub release notifications, feeds and the command line compared
+
+## Reference
+
+- [Full documentation](https://raw.githubusercontent.com/Djain912/depcart/main/README.md): every feature, setting, privacy detail and known limitation, in Markdown
+- [Changelog](https://raw.githubusercontent.com/Djain912/depcart/main/CHANGELOG.md): what changed in each version
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=djain912.depcart): install page
+- [Source code](https://github.com/Djain912/depcart): TypeScript, MIT license
+- [Website](https://djain912.github.io/depcart/): demo, 30-second video and FAQ

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VS Code Package Manager for npm, Python, NuGet &amp; More</title>
+  <meta name="description" content="How to search and install npm, Python, NuGet, Rust, PHP, Ruby, Dart and other packages without leaving VS Code, and how to pick the right install command for a project.">
+  <meta name="author" content="Darshan Jain">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://djain912.github.io/depcart/guides/vscode-package-manager/">
+  <meta property="og:site_name" content="DepCart">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://djain912.github.io/depcart/guides/vscode-package-manager/">
+  <meta property="og:title" content="Search and install packages from VS Code">
+  <meta property="og:description" content="How to search and install npm, Python, NuGet, Rust, PHP, Ruby, Dart and other packages without leaving VS Code, and how to pick the right install command for a project.">
+  <meta property="og:image" content="https://djain912.github.io/depcart/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DepCart: Ten registries. One sidebar.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0B0B12">
+  <link rel="icon" type="image/png" sizes="128x128" href="../../assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <link rel="apple-touch-icon" href="../../assets/icon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Search and install packages from VS Code", "description": "How to search and install npm, Python, NuGet, Rust, PHP, Ruby, Dart and other packages without leaving VS Code, and how to pick the right install command for a project.", "url": "https://djain912.github.io/depcart/guides/vscode-package-manager/", "mainEntityOfPage": "https://djain912.github.io/depcart/guides/vscode-package-manager/", "image": "https://djain912.github.io/depcart/assets/og-image.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "Darshan Jain", "url": "https://github.com/Djain912"}, "about": {"@type": "SoftwareApplication", "name": "DepCart", "url": "https://djain912.github.io/depcart/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DepCart", "item": "https://djain912.github.io/depcart/"}, {"@type": "ListItem", "position": 2, "name": "Search and install packages from VS Code", "item": "https://djain912.github.io/depcart/guides/vscode-package-manager/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css?v=8">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="../../" aria-label="DepCart home"><img src="../../assets/icon.png" alt="" width="32" height="32"><span>DepCart</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="../../#features">Features</a>
+      <a href="../../#video">Video</a>
+      <a href="../../#guides">Guides</a>
+      <a href="../../#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Djain912/depcart" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg> GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install</a>
+    </div>
+  </header>
+
+  <main>
+    <article class="guide">
+      <p class="crumbs"><a href="../../">DepCart</a> / <a href="../../#guides">Guides</a></p>
+      <h1>Search and install packages from VS Code</h1>
+<p class="lede">VS Code has no single package manager for every language. You can run your package manager in the terminal, use a language extension, or use DepCart, a free extension that searches ten registries from one sidebar and writes the install command your project expects.</p>
+<h2>Install a package in three steps</h2>
+<ol>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install DepCart</a> from the Marketplace, or run <code>code --install-extension djain912.depcart</code>.</li>
+<li>Click the DepCart icon, type a package name and press <b>+</b>. Pick another version if you don't want the latest.</li>
+<li>Press <b>Copy</b> or <b>Run in terminal</b>.</li>
+</ol>
+<figure><img src="../../assets/screenshot-install.png" alt="DepCart in VS Code with one install command per language, detected from pnpm-lock.yaml and pyproject.toml" width="688" height="1476" loading="lazy"><figcaption>One command per language, matched to the project.</figcaption></figure>
+<h2>Commands for each language</h2>
+<div class="table"><table><thead><tr><th scope="col">Language</th><th scope="col">Registry</th><th scope="col">Install commands</th></tr></thead><tbody><tr><td>JavaScript / TypeScript</td><td>npm</td><td><code>npm install</code>, <code>yarn add</code>, <code>pnpm add</code>, <code>bun add</code>, <code>deno add</code></td></tr><tr><td>Python</td><td>PyPI</td><td><code>pip install</code>, <code>uv add</code>, <code>poetry add</code>, <code>pipenv install</code>, <code>pdm add</code></td></tr><tr><td>Go</td><td>Go modules</td><td><code>go get</code></td></tr><tr><td>Rust</td><td>crates.io</td><td><code>cargo add</code></td></tr><tr><td>Java / Kotlin</td><td>Maven Central</td><td>A Maven or Gradle snippet for your build file</td></tr><tr><td>.NET</td><td>NuGet</td><td><code>dotnet add package</code>, <code>paket add</code></td></tr><tr><td>Ruby</td><td>RubyGems</td><td><code>gem install</code>, <code>bundle add</code></td></tr><tr><td>PHP</td><td>Packagist</td><td><code>composer require</code></td></tr><tr><td>Dart / Flutter</td><td>pub.dev</td><td><code>dart pub add</code>, <code>flutter pub add</code></td></tr><tr><td>Elixir</td><td>Hex</td><td>A snippet for <code>mix.exs</code></td></tr></tbody></table></div>
+<h2>npm, yarn, pnpm or bun? Read the lockfile</h2>
+<p>Using the wrong tool leaves a second lockfile in the project. Look at what's already there:</p>
+<div class="table"><table><thead><tr><th scope="col">File in the project</th><th scope="col">Use</th></tr></thead><tbody><tr><td><code>package-lock.json</code></td><td>npm</td></tr><tr><td><code>yarn.lock</code></td><td>yarn</td></tr><tr><td><code>pnpm-lock.yaml</code></td><td>pnpm</td></tr><tr><td><code>bun.lock</code></td><td>bun</td></tr><tr><td><code>uv.lock</code></td><td>uv</td></tr><tr><td><code>poetry.lock</code></td><td>poetry</td></tr><tr><td><code>Pipfile</code></td><td>pipenv</td></tr><tr><td><code>pdm.lock</code></td><td>pdm</td></tr></tbody></table></div>
+<p>DepCart does this check for you and shows which file it went by. You can switch tools with one click, and it remembers your choice for that project.</p>
+<h2>Is DepCart itself a package manager?</h2>
+<p>No, and that's on purpose. It finds packages and builds the command, and your own npm, pip, cargo or dotnet does the installing. It doesn't list, update or remove packages you already have, and it works with public registries only.</p>
+<h2>Other options</h2>
+<ul>
+<li><b>NuGet only:</b> Microsoft's C# Dev Kit adds NuGet commands to the Command Palette.</li>
+<li><b>Python only:</b> Microsoft's Python Environments extension manages packages inside a virtual environment.</li>
+<li><b>npm only:</b> several Marketplace extensions list, update and remove the packages in your <code>package.json</code>.</li>
+</ul>
+<p>If you work in one language and want to manage installed packages, one of those may suit you better. DepCart helps when you use several languages, or want to check a package before adding it: <a href="../abandoned-packages/">is it still maintained</a>, and <a href="../breaking-changes/">what breaks in the new version</a>?</p>
+      <div class="guide-cta">
+        <p><b>DepCart</b> is a free, open-source VS Code extension. No account and no telemetry.</p>
+        <a class="btn btn-primary btn-lg" href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install from Marketplace</a>
+      </div>
+      <p class="crumbs">By Darshan Jain, who builds DepCart. Updated <time datetime="2026-12-22">22 December 2026</time>.</p>
+      <h2>More guides</h2>
+      <div class="help-grid">
+        <a class="help-card" href="../abandoned-packages/"><h3>Spot abandoned packages</h3><p>What to check on npm, PyPI and other registries before you add a dependency.</p><span class="help-go">Read the guide →</span></a>
+        <a class="help-card" href="../breaking-changes/"><h3>See what breaks first</h3><p>Find the breaking changes of a new major version before you upgrade.</p><span class="help-go">Read the guide →</span></a>
+        <a class="help-card" href="../package-update-notifications/"><h3>Get notified about new versions</h3><p>Five ways to watch npm, PyPI, NuGet and other packages, and which one fits.</p><span class="help-go">Read the guide →</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><img src="../../assets/icon.png" alt="" width="24" height="24"> DepCart</div>
+    <p><a href="../../">Home</a> · <a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Marketplace</a> · <a href="https://github.com/Djain912/depcart" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Djain912/depcart/issues/new/choose" target="_blank" rel="noopener">Feedback</a> · MIT License</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Check if a Package Is Abandoned (npm, PyPI &amp; More)</title>
+  <meta name="description" content="Check whether an npm, Python or other package is still maintained: deprecation flags, archived repositories, last release and last commit, with the commands for each registry.">
+  <meta name="author" content="Darshan Jain">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://djain912.github.io/depcart/guides/abandoned-packages/">
+  <meta property="og:site_name" content="DepCart">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://djain912.github.io/depcart/guides/abandoned-packages/">
+  <meta property="og:title" content="How to check if a package is abandoned">
+  <meta property="og:description" content="Check whether an npm, Python or other package is still maintained: deprecation flags, archived repositories, last release and last commit, with the commands for each registry.">
+  <meta property="og:image" content="https://djain912.github.io/depcart/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DepCart: Ten registries. One sidebar.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0B0B12">
+  <link rel="icon" type="image/png" sizes="128x128" href="../../assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <link rel="apple-touch-icon" href="../../assets/icon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "How to check if a package is abandoned", "description": "Check whether an npm, Python or other package is still maintained: deprecation flags, archived repositories, last release and last commit, with the commands for each registry.", "url": "https://djain912.github.io/depcart/guides/abandoned-packages/", "mainEntityOfPage": "https://djain912.github.io/depcart/guides/abandoned-packages/", "image": "https://djain912.github.io/depcart/assets/og-image.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "Darshan Jain", "url": "https://github.com/Djain912"}, "about": {"@type": "SoftwareApplication", "name": "DepCart", "url": "https://djain912.github.io/depcart/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DepCart", "item": "https://djain912.github.io/depcart/"}, {"@type": "ListItem", "position": 2, "name": "How to check if a package is abandoned", "item": "https://djain912.github.io/depcart/guides/abandoned-packages/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css?v=8">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="../../" aria-label="DepCart home"><img src="../../assets/icon.png" alt="" width="32" height="32"><span>DepCart</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="../../#features">Features</a>
+      <a href="../../#video">Video</a>
+      <a href="../../#guides">Guides</a>
+      <a href="../../#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Djain912/depcart" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg> GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install</a>
+    </div>
+  </header>
+
+  <main>
+    <article class="guide">
+      <p class="crumbs"><a href="../../">DepCart</a> / <a href="../../#guides">Guides</a></p>
+      <h1>How to check if a package is abandoned</h1>
+<p class="lede">Check four things, in this order: whether the author marked it deprecated, whether its repository is archived, when it was last released, and when it last got a commit. The first two are a clear answer. Old dates are only a hint, because a small package can simply be finished.</p>
+<h2>1. Is it marked as deprecated?</h2>
+<p>Most registries let maintainers say "stop using this". Each one has its own name for it:</p>
+<div class="table"><table><thead><tr><th scope="col">Registry</th><th scope="col">What it calls it</th><th scope="col">Where to look</th></tr></thead><tbody><tr><td>npm</td><td>Deprecated</td><td><code>npm view left-pad deprecated</code></td></tr><tr><td>PyPI</td><td>Archived project</td><td>A banner on the project page</td></tr><tr><td>NuGet</td><td>Deprecated</td><td><code>dotnet list package --deprecated</code></td></tr><tr><td>Packagist</td><td>Abandoned</td><td><code>composer audit</code>, or the package page</td></tr><tr><td>pub.dev</td><td>Discontinued</td><td>A label on the package page</td></tr><tr><td>Hex</td><td>Retired release</td><td><code>mix hex.audit</code></td></tr><tr><td>crates.io</td><td>Unmaintained (RustSec advisory)</td><td><code>cargo audit</code></td></tr></tbody></table></div>
+<h2>2. Is the repository archived?</h2>
+<p>An archived GitHub repository is read-only: no fixes will be merged there. A package can still get millions of downloads a month after that. For example, <code>zod-to-json-schema</code> has an archived repository and is still pulled in by many projects, so download counts alone won't warn you.</p>
+<h2>3. When was the last release?</h2>
+<p>On npm, list the publish dates and read the last line:</p>
+<pre><code>npm view left-pad time --json</code></pre>
+<p><b>Don't rely on <code>time.modified</code>.</b> It changes whenever the registry entry is touched, not only when a version is published. For <code>left-pad</code> it says November 2026, while the last version came out in April 2018.</p>
+<h2>4. When was the last commit?</h2>
+<p>Look at the repository's default branch. Recent commits with no release can mean a new version is on its way. No commits, unanswered issues and pull requests piling up are the usual signs that nobody is looking after it.</p>
+<h2>See all of this in your search results</h2>
+<p>DepCart shows it under every search result in VS Code, for npm, PyPI, Go, crates.io, Maven Central, NuGet, RubyGems, Packagist, pub.dev and Hex: how widely a package is used, its last release and its last commit. Deprecated packages, archived repositories, and packages with no release or commit in over 2 years are flagged before you add them. The data comes from the open <a href="https://ecosyste.ms" target="_blank" rel="noopener">ecosyste.ms</a> index, which updates daily. Release dates aren't shown for Maven Central, because the index's dates for it are out of date.</p>
+<figure><img src="../../assets/screenshot-search.png" alt="DepCart search results in VS Code with downloads, last release and last commit, and an archived package flagged" width="688" height="1476" loading="lazy"><figcaption>Health data under each result. The archived package is flagged.</figcaption></figure>
+<h2>Abandoned or just finished?</h2>
+<p>A tiny library that does one thing may not need a commit for years. Worry more when a package handles security, parses untrusted input, or has to keep up with a framework. If you decide to move on:</p>
+<ul>
+<li>Read the deprecation message or README. It often names a replacement.</li>
+<li>Look for a maintained fork, and check it the same way.</li>
+<li>If the function is small, copy it into your project, as long as the licence allows it.</li>
+</ul>
+      <div class="guide-cta">
+        <p><b>DepCart</b> is a free, open-source VS Code extension. No account and no telemetry.</p>
+        <a class="btn btn-primary btn-lg" href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Install from Marketplace</a>
+      </div>
+      <p class="crumbs">By Darshan Jain, who builds DepCart. Updated <time datetime="2026-12-22">22 December 2026</time>.</p>
+      <h2>More guides</h2>
+      <div class="help-grid">
+        <a class="help-card" href="../vscode-package-manager/"><h3>Install packages from VS Code</h3><p>npm, Python, NuGet, Rust, PHP and more: which command each project needs.</p><span class="help-go">Read the guide →</span></a>
+        <a class="help-card" href="../breaking-changes/"><h3>See what breaks first</h3><p>Find the breaking changes of a new major version before you upgrade.</p><span class="help-go">Read the guide →</span></a>
+        <a class="help-card" href="../package-update-notifications/"><h3>Get notified about new versions</h3><p>Five ways to watch npm, PyPI, NuGet and other packages, and which one fits.</p><span class="help-go">Read the guide →</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><img src="../../assets/icon.png" alt="" width="24" height="24"> DepCart</div>
+    <p><a href="../../">Home</a> · <a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart" target="_blank" rel="noopener">Marketplace</a> · <a href="https://github.com/Djain912/depcart" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Djain912/depcart/issues/new/choose" target="_blank" rel="noopener">Feedback</a> · MIT License</p>
+  </footer>
+</body>
+</html>

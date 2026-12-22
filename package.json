@@ -1,8 +1,8 @@
 {
   "name": "depcart",
   "displayName": "DepCart: Package Search & Install",
-  "description": "Search npm, PyPI, Go, crates.io, Maven, NuGet, RubyGems, Packagist, pub.dev and Hex from one sidebar. Check package health, see breaking changes before you upgrade, get the install command your project uses, and watch packages for new versions.",
-  "version": "0.0.7",
+  "description": "Search npm, PyPI, Go, crates.io, Maven, NuGet, RubyGems, Packagist, pub.dev and Hex from one sidebar. Check package health, see breaking changes before you upgrade, get the install command your project uses, and get notified with a badge when a package you watch has a new version.",
+  "version": "0.0.8",
   "publisher": "djain912",
   "author": {
     "name": "Djain912",
@@ -53,7 +53,12 @@
     "changelog",
     "release notes",
     "breaking changes",
-    "package updates"
+    "package updates",
+    "package watcher",
+    "update notifier",
+    "outdated packages",
+    "dependency manager",
+    "abandoned packages"
   ],
   "main": "./out/extension.js",
   "activationEvents": [
