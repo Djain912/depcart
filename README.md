@@ -28,9 +28,9 @@
 
 <!-- video:start -->
 <p align="center">
-  <a href="https://djain912.github.io/depcart/#video"><img src="images/launch-poster.jpg" width="820" alt="Play the 28-second DepCart video: search ten registries, spot abandoned packages, see breaking changes, get the right install command, and watch packages for new versions"></a>
+  <a href="https://djain912.github.io/depcart/#video"><img src="images/launch-poster.jpg" width="820" alt="Play the 30-second DepCart video: search ten registries, spot abandoned packages, see breaking changes, get the right install command, and watch packages for new versions"></a>
   <br>
-  <sub><b><a href="https://djain912.github.io/depcart/#video">Watch the 28-second video, with sound</a></b> · or <a href="https://github.com/Djain912/depcart/raw/main/docs/assets/depcart-launch.mp4">download the MP4</a></sub>
+  <sub><b><a href="https://djain912.github.io/depcart/#video">Watch the 30-second video, with sound</a></b> · or <a href="https://github.com/Djain912/depcart/raw/main/docs/assets/depcart-launch.mp4">download the MP4</a></sub>
 </p>
 <!-- video:end -->
 
