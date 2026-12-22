@@ -2,7 +2,7 @@
   "name": "depcart",
   "displayName": "DepCart: Package Search & Install",
   "description": "Search npm, PyPI, Go, crates.io, Maven, NuGet, RubyGems, Packagist, pub.dev and Hex from one sidebar. Check package health, see breaking changes before you upgrade, get the install command your project uses, and watch packages for new versions.",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "publisher": "djain912",
   "author": {
     "name": "Djain912",
@@ -235,7 +235,7 @@
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test \"out/test/*.test.js\"",
     "test:host": "npm run compile && node scripts/test-host.js",
-    "package": "vsce package"
+    "package": "node scripts/marketplace-readme.js && vsce package --readme-path README.marketplace.md"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

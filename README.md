@@ -26,11 +26,13 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=djain912.depcart"><b>VS Code Marketplace</b></a>
 </p>
 
+<!-- video:start -->
 <p align="center">
   <a href="https://djain912.github.io/depcart/#video"><img src="images/launch-poster.jpg" width="820" alt="Play the 28-second DepCart video: search ten registries, spot abandoned packages, see breaking changes, get the right install command, and watch packages for new versions"></a>
   <br>
   <sub><b><a href="https://djain912.github.io/depcart/#video">Watch the 28-second video, with sound</a></b> · or <a href="https://github.com/Djain912/depcart/raw/main/docs/assets/depcart-launch.mp4">download the MP4</a></sub>
 </p>
+<!-- video:end -->
 
 ---
 
@@ -97,7 +99,7 @@ Adding one dependency usually means a pile of browser tabs: the registry page, t
 - **From a .vsix:** download `depcart-<version>.vsix` from the [latest release](https://github.com/Djain912/depcart/releases/latest) (or the [website](https://djain912.github.io/depcart/)), then in VS Code open the Extensions view, click **...** and choose **Install from VSIX...**, or run:
 
   ```bash
-  code --install-extension depcart-0.0.6.vsix
+  code --install-extension depcart-0.0.7.vsix
   ```
 
 ## How to use

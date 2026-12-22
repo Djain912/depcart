@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.7 (2026-12-22)
+
+- A new 28-second launch video with a voiceover, and a refreshed README and Marketplace page: highlights of every feature, a new demo GIF and current screenshots. The extension itself is unchanged from 0.0.6.
+
 ## 0.0.6 (2026-12-13)
 
 - **Watch the packages you care about.** Click the bell next to a package in **Selected** and DepCart checks it for new versions every few hours (6 by default, `depcart.watch.checkIntervalHours`). When a new version is out, a badge appears on the DepCart icon, and the new **Watched packages** list in the sidebar says what's new, marking new major versions. Click a package there to see what changed in it, with its release notes, or mark it as seen. Only the packages you pick are checked, and there are no pop-ups.
